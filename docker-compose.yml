@@ -1,0 +1,38 @@
+services:
+  tg_sync:
+    image: python:3.11-slim
+    container_name: tg_sync
+    working_dir: /app
+    restart: "no"
+    volumes:
+      - /volume1/docker/tg-bot:/app
+      - /video/tg_videos:/downloads
+    environment:
+      # SOCKS5 代理（把 192.168.1.2 改成你的代理地址）
+      - TG_PROXY_HOST=192.168.1.88
+      - TG_PROXY_PORT=7890
+      # 如果代理没有账号密码，下面两行可以删除
+      # - TG_PROXY_USER=youruser
+      # - TG_PROXY_PASS=yourpass
+
+      # 下载目录（容器内路径）
+      - DOWNLOAD_DIR=/downloads
+
+      # 最小视频大小（字节），例如 50MB：52428800；不限制就 0
+      - MIN_SIZE_BYTES=0
+
+      # bot token（必填）：脚本将以 bot 身份登录并下载所有发给 bot 的 video
+      - BOT_TOKEN=123:ABC
+
+      # Telethon 需要（用于下载大文件）
+      - API_ID=123
+      - API_HASH=123
+
+      # 同时下载并发数（默认 1，越大越容易占满带宽/卡顿）
+      - MAX_CONCURRENT_DOWNLOADS=1
+
+    command: >
+      bash -lc "
+      pip install --no-cache-dir -r /app/requirements.txt &&
+      python /app/main.py
+      "
